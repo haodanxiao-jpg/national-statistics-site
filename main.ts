@@ -6,7 +6,7 @@
 // stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-frontend.ts';
@@ -30,4 +30,8 @@ writeFileSync(
     app_max_bytes: 16777216,
   }),
 );
-console.log(`handed in: ${out}/dossier.json`);
+// Report what was handed in, so a local run shows the entry's shape at a glance.
+const appFiles = readdirSync(join(out, 'app'));
+const shots = existsSync(join(out, 'screenshots')) ? readdirSync(join(out, 'screenshots')) : [];
+const dossierBytes = statSync(join(out, 'dossier.json')).size;
+console.log(`handed in: ${out}/dossier.json (${dossierBytes} bytes), ${appFiles.length} app files, ${shots.length} screenshots`);
