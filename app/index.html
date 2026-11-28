@@ -54,6 +54,17 @@
   </div>
 
   <section class="card">
+    <h2>One generation: 2000 → 2024</h2>
+    <p class="sub">The same country, twenty-four years apart. Per-capita GDP is derived from the atlas's own GDP and population series; everything else is as published.</p>
+    <div class="genstrip">
+      <div class="gen"><div class="g-label">GDP</div><div class="g-vals">¥10.03T <span class="arrow">→</span> ¥134.91T</div><div class="g-note">13.4× larger in nominal terms</div></div>
+      <div class="gen"><div class="g-label">GDP per person</div><div class="g-vals">¥7,900 <span class="arrow">→</span> ¥95,749</div><div class="g-note">derived: GDP ÷ year-end population</div></div>
+      <div class="gen"><div class="g-label">Living in cities</div><div class="g-vals">36.2% <span class="arrow">→</span> 67.0%</div><div class="g-note">about 485 million more urban residents</div></div>
+      <div class="gen"><div class="g-label">Population</div><div class="g-vals">1,267M <span class="arrow">→</span> 1,408M</div><div class="g-note">peaked in 2021, now gently falling</div></div>
+    </div>
+  </section>
+
+  <section class="card">
     <h2>Three things the numbers say</h2>
     <div class="fact"><strong>Services now earn most of the economy.</strong>
       <span>In 2024 services produced 56.7% of GDP; agriculture, once the largest employer, produced 6.8%. See <a href="/economy.html">Economy</a>.</span></div>
@@ -61,6 +72,13 @@
       <span>Urbanisation reached 67.0% in 2024, from 36.2% in 2000 — roughly 490 million people moved into urban life in one generation. See <a href="/population.html">Population</a>.</span></div>
     <div class="fact"><strong>One province out-produces most countries.</strong>
       <span>Guangdong's ¥14.16 trillion GDP in 2024 sits between South Korea's and Canada's national output. See <a href="/provinces.html">Provinces</a>.</span></div>
+  </section>
+
+  <section class="card">
+    <h2>Check your instincts</h2>
+    <p class="sub">Three questions, every answer somewhere in this atlas. Click an answer to check it.</p>
+    <div id="quiz"></div>
+    <p class="quiz-score" id="quizScore"></p>
   </section>
 </main>
 
@@ -99,6 +117,45 @@
   drawGdp();
   lineChart(document.getElementById('growthChart'), GDP_GROWTH, { color: ACCENT2, ymin: 0, yfmt: (v) => v.toFixed(0) + '%' });
   lineChart(document.getElementById('popChart'), POPULATION, { color: ACCENT3, yfmt: (v) => (v / 1000).toFixed(2) + 'B' });
+
+  // Quiz: every answer is a figure published somewhere in the atlas.
+  const QUIZ = [
+    { q: 'In which year did China\'s population peak?', opts: ['2019', '2021', '2023'], right: 1 },
+    { q: 'What share of GDP did services produce in 2024?', opts: ['46.7%', '56.7%', '66.7%'], right: 1 },
+    { q: 'Which region has the highest GDP per person?', opts: ['Shanghai', 'Guangdong', 'Beijing'], right: 2 },
+  ];
+  const quizBox = document.getElementById('quiz');
+  const scoreBox = document.getElementById('quizScore');
+  let answered = 0, correct = 0;
+  for (const item of QUIZ) {
+    const wrap = document.createElement('div');
+    wrap.className = 'quiz-q';
+    const p = document.createElement('p');
+    p.textContent = item.q;
+    wrap.appendChild(p);
+    const opts = document.createElement('div');
+    opts.className = 'quiz-opts';
+    item.opts.forEach((label, i) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        if (wrap.dataset.done) return;
+        wrap.dataset.done = '1';
+        answered += 1;
+        if (i === item.right) { b.className = 'right'; correct += 1; }
+        else {
+          b.className = 'wrong';
+          opts.children[item.right].className = 'right';
+        }
+        scoreBox.textContent = answered === QUIZ.length
+          ? `You scored ${correct} of ${QUIZ.length}. The Provinces page holds the last answer; the Economy page holds the second.`
+          : `${answered} of ${QUIZ.length} answered.`;
+      });
+      opts.appendChild(b);
+    });
+    wrap.appendChild(opts);
+    quizBox.appendChild(wrap);
+  }
 </script>
 </body>
 </html>

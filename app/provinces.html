@@ -33,8 +33,19 @@
   </section>
 
   <section class="card">
+    <h2>Compare any two regions</h2>
+    <p class="sub">Pick two and see them side by side. Bars are scaled to the larger of the two; share is of the 31 regions' combined GDP.</p>
+    <div class="compare-pick">
+      <select id="cmpA"></select>
+      <span class="vs">vs</span>
+      <select id="cmpB"></select>
+    </div>
+    <div id="cmpOut"></div>
+  </section>
+
+  <section class="card">
     <h2>All 31 regions, 2024</h2>
-    <p class="sub">GDP and population as published by provincial bureaus; per-capita GDP derived from the two.</p>
+    <p class="sub">GDP and population as published by provincial bureaus; per-capita GDP derived from the two. Share is of the 31 regions' combined GDP — provincial figures are compiled separately from the national total, so the shares are indicative.</p>
     <table class="data" id="provTable">
       <thead><tr>
         <th><button data-key="rank">#</button></th>
@@ -42,6 +53,7 @@
         <th><button data-key="gdp">GDP (¥ T) ▾</button></th>
         <th><button data-key="pop">Population (M)</button></th>
         <th><button data-key="pc">GDP per capita (¥ k)</button></th>
+        <th><button data-key="share">Share of 31-region GDP</button></th>
       </tr></thead>
       <tbody></tbody>
     </table>
@@ -67,14 +79,51 @@
 <script src="/data.js"></script>
 <script src="/charts.js"></script>
 <script>
-  const top = [...PROVINCES].sort((a, b) => b[1] - a[1]).slice(0, 10);
-  barChart(document.getElementById('top10'), top.map((p) => [p[0], p[1]]), { color: ACCENT, fmt: (v) => '¥' + v.toFixed(2) + 'T', labelW: 84 });
+  const top10rows = [...PROVINCES].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  barChart(document.getElementById('top10'), top10rows.map((p) => [p[0], p[1]]), { color: ACCENT, fmt: (v) => '¥' + v.toFixed(2) + 'T', labelW: 84 });
 
+  const totalGdp = PROVINCES.reduce((s, p) => s + p[1], 0);
+  const shareOf = (p) => (p[1] / totalGdp) * 100;
+
+  // --- Compare tool -------------------------------------------------------
+  const selA = document.getElementById('cmpA');
+  const selB = document.getElementById('cmpB');
+  const cmpOut = document.getElementById('cmpOut');
+  for (const p of PROVINCES) {
+    selA.add(new Option(p[0], p[0]));
+    selB.add(new Option(p[0], p[0]));
+  }
+  selA.value = 'Guangdong';
+  selB.value = 'Beijing';
+  function cmpRow(label, va, vb, fmt) {
+    const max = Math.max(va, vb) || 1;
+    return `<div class="cmp-row">
+      <span class="a">${fmt(va)}</span>
+      <span class="cmp-bar left"><i style="width:${(va / max) * 100}%"></i></span>
+      <span class="metric">${label}</span>
+      <span class="cmp-bar right"><i style="width:${(vb / max) * 100}%"></i></span>
+      <span class="b">${fmt(vb)}</span>
+    </div>`;
+  }
+  function drawCompare() {
+    const a = PROVINCES.find((p) => p[0] === selA.value);
+    const b = PROVINCES.find((p) => p[0] === selB.value);
+    cmpOut.innerHTML =
+      cmpRow('GDP (¥ T)', a[1], b[1], (v) => '¥' + v.toFixed(2) + 'T') +
+      cmpRow('People (M)', a[2], b[2], (v) => v.toFixed(1) + 'M') +
+      cmpRow('Per capita (¥ k)', a[3], b[3], (v) => '¥' + v.toFixed(1) + 'k') +
+      cmpRow('Share', shareOf(a), shareOf(b), (v) => v.toFixed(1) + '%');
+  }
+  selA.addEventListener('change', drawCompare);
+  selB.addEventListener('change', drawCompare);
+  drawCompare();
+
+  // --- Sortable table -----------------------------------------------------
   const tbody = document.querySelector('#provTable tbody');
   let sortKey = 'gdp';
   let sortDir = -1;
   function render() {
-    const rows = PROVINCES.map((p, i) => ({ name: p[0], gdp: p[1], pop: p[2], pc: p[3], rank: i + 1 }));
+    const rows = PROVINCES.map((p, i) => ({ name: p[0], gdp: p[1], pop: p[2], pc: p[3], share: shareOf(p), rank: i + 1 }));
     rows.sort((a, b) => {
       const av = a[sortKey], bv = b[sortKey];
       return (typeof av === 'string' ? av.localeCompare(bv) : av - bv) * sortDir;
@@ -82,7 +131,7 @@
     tbody.innerHTML = '';
     rows.forEach((r, i) => {
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td class="rank">${i + 1}</td><td>${r.name}</td><td>${r.gdp.toFixed(2)}</td><td>${r.pop.toFixed(2)}</td><td>${r.pc.toFixed(1)}</td>`;
+      tr.innerHTML = `<td class="rank">${i + 1}</td><td>${r.name}</td><td>${r.gdp.toFixed(2)}</td><td>${r.pop.toFixed(2)}</td><td>${r.pc.toFixed(1)}</td><td>${r.share.toFixed(1)}%</td>`;
       tbody.appendChild(tr);
     });
   }

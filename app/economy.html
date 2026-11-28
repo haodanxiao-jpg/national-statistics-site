@@ -33,6 +33,12 @@
     <canvas class="chart tall" id="gdpBars"></canvas>
   </section>
 
+  <section class="card">
+    <h2>Output per person, 2000–2024</h2>
+    <p class="sub">GDP per capita in thousand yuan, derived from the atlas's own GDP and population series (the published 2024 figure is ¥95,749). Nominal terms: this is growth and inflation together, and it is the line that turned a poor country into an upper-middle-income one.</p>
+    <canvas class="chart" id="pcChart"></canvas>
+  </section>
+
   <div class="grid2">
     <section class="card">
       <h3>What the economy makes, 2024</h3>
@@ -90,6 +96,11 @@
       ctx.fillText(String(yr), pad.l + i * bw, h - 6);
     }
   })();
+
+  // Per-capita GDP derived from the site's own GDP and population series.
+  const popMap = new Map(POPULATION);
+  const pcSeries = GDP.map(([yr, gdp]) => [yr, (gdp / popMap.get(yr)) * 1000]);
+  lineChart(document.getElementById('pcChart'), pcSeries, { color: ACCENT, yfmt: (v) => '¥' + v.toFixed(0) + 'k' });
 
   donut(document.getElementById('sectorDonut'), [
     ['Services', SECTORS_2024[0][1], ACCENT2],
