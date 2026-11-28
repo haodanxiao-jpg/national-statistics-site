@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provinces — China in Figures</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/index.html">China in Figures <span class="zh">· 数说中国</span></a>
+  <span class="tag">A national statistics atlas</span>
+  <nav class="mainnav">
+    <a href="/index.html">Overview</a>
+    <a href="/economy.html">Economy</a>
+    <a href="/population.html">Population</a>
+    <a href="/provinces.html" class="here">Provinces</a>
+    <a href="/about.html">Sources</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Provinces</h1>
+    <p class="lede">Thirty-one provincial-level regions, each the size of a country. Guangdong holds
+    127.8 million people; Tibet, 3.7 million. Click a column heading to sort the table.</p>
+  </section>
+
+  <section class="card">
+    <h2>The ten largest provincial economies, 2024</h2>
+    <p class="sub">GDP in trillion yuan. Guangdong has led every year since 1989.</p>
+    <canvas class="chart tall" id="top10"></canvas>
+  </section>
+
+  <section class="card">
+    <h2>All 31 regions, 2024</h2>
+    <p class="sub">GDP and population as published by provincial bureaus; per-capita GDP derived from the two.</p>
+    <table class="data" id="provTable">
+      <thead><tr>
+        <th><button data-key="rank">#</button></th>
+        <th><button data-key="name">Region</button></th>
+        <th><button data-key="gdp">GDP (¥ T) ▾</button></th>
+        <th><button data-key="pop">Population (M)</button></th>
+        <th><button data-key="pc">GDP per capita (¥ k)</button></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Extremes worth knowing</h2>
+    <div class="fact"><strong>Richest per person: Beijing</strong><span>¥228,100 of GDP per resident in 2024, ahead of Shanghai's ¥217,400 — both are city-provinces.</span></div>
+    <div class="fact"><strong>Most people: Guangdong</strong><span>127.8 million residents — more than Japan. Shandong and Henan also pass 97 million.</span></div>
+    <div class="fact"><strong>The coastal gap persists</strong><span>The top four economies are all coastal; the largest inland economy, Sichuan, ranks fifth at ¥6.47 trillion.</span></div>
+  </section>
+</main>
+
+<footer class="site">
+  <nav>
+    <a href="/index.html">Overview</a><a href="/economy.html">Economy</a>
+    <a href="/population.html">Population</a><a href="/provinces.html">Provinces</a>
+    <a href="/about.html">Sources &amp; method</a>
+  </nav>
+  Figures: provincial statistical communiqués for 2024, rounded; Hong Kong, Macao and Taiwan are not in this table.
+</footer>
+
+<script src="/data.js"></script>
+<script src="/charts.js"></script>
+<script>
+  const top = [...PROVINCES].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  barChart(document.getElementById('top10'), top.map((p) => [p[0], p[1]]), { color: ACCENT, fmt: (v) => '¥' + v.toFixed(2) + 'T', labelW: 84 });
+
+  const tbody = document.querySelector('#provTable tbody');
+  let sortKey = 'gdp';
+  let sortDir = -1;
+  function render() {
+    const rows = PROVINCES.map((p, i) => ({ name: p[0], gdp: p[1], pop: p[2], pc: p[3], rank: i + 1 }));
+    rows.sort((a, b) => {
+      const av = a[sortKey], bv = b[sortKey];
+      return (typeof av === 'string' ? av.localeCompare(bv) : av - bv) * sortDir;
+    });
+    tbody.innerHTML = '';
+    rows.forEach((r, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="rank">${i + 1}</td><td>${r.name}</td><td>${r.gdp.toFixed(2)}</td><td>${r.pop.toFixed(2)}</td><td>${r.pc.toFixed(1)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+  document.querySelectorAll('#provTable th button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.key;
+      if (key === sortKey) sortDir *= -1;
+      else { sortKey = key; sortDir = key === 'name' ? 1 : -1; }
+      render();
+    });
+  });
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+/* China in Figures — one stylesheet for every page. */
+:root {
+  --ink: #1d2733;
+  --faint: #63707d;
+  --paper: #faf7f1;
+  --card: #ffffff;
+  --line: #e3ddd0;
+  --accent: #b3392e;
+  --accent2: #1f6f8b;
+  --accent3: #c98a1b;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  line-height: 1.55;
+}
+a { color: var(--accent2); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.topbar {
+  background: #20262e;
+  color: #f3efe6;
+  padding: 10px 20px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.topbar .brand { font-size: 19px; font-weight: 700; letter-spacing: .02em; color: #f3efe6; }
+.topbar .brand:hover { text-decoration: none; }
+.topbar .brand .zh { color: var(--accent3); }
+.topbar .tag { font-size: 12.5px; color: #b9c0c9; }
+nav.mainnav { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+nav.mainnav a {
+  color: #dfe4ea; font-size: 14px; padding: 5px 11px; border-radius: 8px;
+}
+nav.mainnav a:hover { background: #333c46; text-decoration: none; }
+nav.mainnav a.here { background: var(--accent); color: #fff; }
+
+.wrap { max-width: 1080px; margin: 0 auto; padding: 22px 18px 40px; }
+.hero h1 { font-size: 30px; margin: 6px 0 4px; line-height: 1.2; }
+.hero p.lede { color: var(--faint); font-size: 16px; margin: 0 0 18px; max-width: 46em; }
+
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+.kpi {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.kpi .label { font-size: 12.5px; color: var(--faint); text-transform: uppercase; letter-spacing: .05em; }
+.kpi .value { font-size: 26px; font-weight: 700; margin: 2px 0; }
+.kpi .note { font-size: 13px; color: var(--faint); }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px 18px; margin: 14px 0;
+}
+.card h2 { font-size: 18px; margin: 0 0 2px; }
+.card h3 { font-size: 15.5px; margin: 0 0 2px; }
+.card .sub { color: var(--faint); font-size: 13.5px; margin: 0 0 10px; }
+canvas.chart { width: 100%; height: 260px; display: block; }
+canvas.chart.tall { height: 340px; }
+canvas.chart.short { height: 190px; }
+
+.slider-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 13.5px; color: var(--faint); }
+.slider-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+.slider-row output { font-weight: 600; color: var(--ink); min-width: 9em; }
+
+table.data { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.data th, table.data td { padding: 7px 9px; border-bottom: 1px solid var(--line); text-align: right; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data thead th { color: var(--faint); font-weight: 600; border-bottom: 2px solid var(--line); }
+table.data th button {
+  font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0;
+}
+table.data th button:hover { color: var(--accent); }
+table.data tbody tr:hover { background: #f5f1e8; }
+.rank { color: var(--faint); width: 2.2em; }
+
+.fact { border-left: 3px solid var(--accent3); padding: 2px 0 2px 12px; margin: 12px 0; }
+.fact strong { display: block; font-size: 15px; }
+.fact span { color: var(--faint); font-size: 13.5px; }
+
+footer.site {
+  border-top: 1px solid var(--line); color: var(--faint); font-size: 13px;
+  padding: 18px 20px 30px; max-width: 1080px; margin: 0 auto;
+}
+footer.site nav { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+
+@media (max-width: 720px) {
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 24px; }
+  canvas.chart { height: 220px; }
+  .topbar { padding: 10px 14px; }
+  nav.mainnav { margin-left: 0; }
+}

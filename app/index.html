@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>China in Figures — National Statistics Atlas</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/index.html">China in Figures <span class="zh">· 数说中国</span></a>
+  <span class="tag">A national statistics atlas</span>
+  <nav class="mainnav">
+    <a href="/index.html" class="here">Overview</a>
+    <a href="/economy.html">Economy</a>
+    <a href="/population.html">Population</a>
+    <a href="/provinces.html">Provinces</a>
+    <a href="/about.html">Sources</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>The country, in numbers worth reading</h1>
+    <p class="lede">Headline statistics for China — output, people, cities and provinces — drawn from the
+    published statistical communiqués and laid out to be explored, not just looked up. Every chart on
+    this page is drawn from the figures in the atlas itself.</p>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <h2>Gross domestic product, 2000–2024</h2>
+    <p class="sub">Trillion yuan, as first published for each year. Drag the slider to end the series earlier and watch the curve flatten.</p>
+    <canvas class="chart" id="gdpChart"></canvas>
+    <div class="slider-row">
+      <span>Show up to</span>
+      <input type="range" id="gdpEnd" min="2005" max="2024" step="1" value="2024">
+      <output id="gdpEndLabel"></output>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h3>Real growth, % year on year</h3>
+      <p class="sub">Two decades above 6%, a pandemic dip, and the new 5% era.</p>
+      <canvas class="chart short" id="growthChart"></canvas>
+    </section>
+    <section class="card">
+      <h3>Population, millions</h3>
+      <p class="sub">Growth slowed for a decade; the total peaked in 2021.</p>
+      <canvas class="chart short" id="popChart"></canvas>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Three things the numbers say</h2>
+    <div class="fact"><strong>Services now earn most of the economy.</strong>
+      <span>In 2024 services produced 56.7% of GDP; agriculture, once the largest employer, produced 6.8%. See <a href="/economy.html">Economy</a>.</span></div>
+    <div class="fact"><strong>Two in three people live in a city.</strong>
+      <span>Urbanisation reached 67.0% in 2024, from 36.2% in 2000 — roughly 490 million people moved into urban life in one generation. See <a href="/population.html">Population</a>.</span></div>
+    <div class="fact"><strong>One province out-produces most countries.</strong>
+      <span>Guangdong's ¥14.16 trillion GDP in 2024 sits between South Korea's and Canada's national output. See <a href="/provinces.html">Provinces</a>.</span></div>
+  </section>
+</main>
+
+<footer class="site">
+  <nav>
+    <a href="/index.html">Overview</a><a href="/economy.html">Economy</a>
+    <a href="/population.html">Population</a><a href="/provinces.html">Provinces</a>
+    <a href="/about.html">Sources &amp; method</a>
+  </nav>
+  China in Figures is an independent atlas built for exploration. Figures: National Bureau of Statistics of China, as published; rounded for display.
+</footer>
+
+<script src="/data.js"></script>
+<script src="/charts.js"></script>
+<script>
+  const kpiBox = document.getElementById('kpis');
+  for (const k of HEADLINES) {
+    const d = document.createElement('div');
+    d.className = 'kpi';
+    d.innerHTML = `<div class="label"></div><div class="value"></div><div class="note"></div>`;
+    d.children[0].textContent = k.label;
+    d.children[1].textContent = k.value;
+    d.children[2].textContent = k.note;
+    kpiBox.appendChild(d);
+  }
+  const slider = document.getElementById('gdpEnd');
+  const label = document.getElementById('gdpEndLabel');
+  function drawGdp() {
+    const end = Number(slider.value);
+    const pts = GDP.filter((p) => p[0] <= end);
+    const lastVal = pts[pts.length - 1][1];
+    label.textContent = `${end} · ¥${lastVal.toFixed(2)} T`;
+    lineChart(document.getElementById('gdpChart'), pts, { yfmt: (v) => '¥' + v.toFixed(0) + 'T' });
+  }
+  slider.addEventListener('input', drawGdp);
+  drawGdp();
+  lineChart(document.getElementById('growthChart'), GDP_GROWTH, { color: ACCENT2, ymin: 0, yfmt: (v) => v.toFixed(0) + '%' });
+  lineChart(document.getElementById('popChart'), POPULATION, { color: ACCENT3, yfmt: (v) => (v / 1000).toFixed(2) + 'B' });
+</script>
+</body>
+</html>

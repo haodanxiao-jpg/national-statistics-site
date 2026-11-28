@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Population — China in Figures</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/index.html">China in Figures <span class="zh">· 数说中国</span></a>
+  <span class="tag">A national statistics atlas</span>
+  <nav class="mainnav">
+    <a href="/index.html">Overview</a>
+    <a href="/economy.html">Economy</a>
+    <a href="/population.html" class="here">Population</a>
+    <a href="/provinces.html">Provinces</a>
+    <a href="/about.html">Sources</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Population</h1>
+    <p class="lede">1.408 billion people at the end of 2024 — fewer than the year before, for the third
+    year running. The total peaked in 2021; the structure underneath it (older, more urban, better
+    educated) is changing faster than the headline.</p>
+  </section>
+
+  <section class="card">
+    <h2>Births and deaths, millions per year</h2>
+    <p class="sub">The lines crossed in 2022. Births ticked up in 2024 — a dragon-year effect demographers expected — while deaths stayed high as the population ages.</p>
+    <canvas class="chart" id="vitalChart"></canvas>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h3>Urbanisation, % living in towns and cities</h3>
+      <p class="sub">From 36.2% in 2000 to 67.0% in 2024.</p>
+      <canvas class="chart short" id="urbanChart"></canvas>
+    </section>
+    <section class="card">
+      <h3>Age structure, 2024</h3>
+      <p class="sub">Share of the population in each band. The 60+ share was 22.0%.</p>
+      <canvas class="chart short" id="ageBars"></canvas>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>The shape of the change</h2>
+    <div class="fact"><strong>Working-age share 60.9%</strong><span>Ages 16–59 numbered 857.98 million in 2024, down from a peak share above 70% in 2010.</span></div>
+    <div class="fact"><strong>310 million aged 60+</strong><span>22.0% of the population; the 65+ group alone is 220 million, 15.6%.</span></div>
+    <div class="fact"><strong>Life expectancy 78.6 years</strong><span>2023 figure, up from 71.4 in 2000 — a gain of about seven years in a generation.</span></div>
+    <div class="fact"><strong>Average schooling 11.2 years</strong><span>Mean years of schooling for ages 15+ in 2024; illiteracy among adults is down to 3.6%.</span></div>
+  </section>
+</main>
+
+<footer class="site">
+  <nav>
+    <a href="/index.html">Overview</a><a href="/economy.html">Economy</a>
+    <a href="/population.html">Population</a><a href="/provinces.html">Provinces</a>
+    <a href="/about.html">Sources &amp; method</a>
+  </nav>
+  Figures: National Bureau of Statistics of China, statistical communiqués; population is year-end mainland.
+</footer>
+
+<script src="/data.js"></script>
+<script src="/charts.js"></script>
+<script>
+  // Two-series line chart for births and deaths.
+  (function () {
+    const canvas = document.getElementById('vitalChart');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const pad = { l: 44, r: 14, t: 12, b: 24 };
+    drawAxes(ctx, w, h, pad, 0, 20, (v) => v.toFixed(0) + 'M');
+    const xmin = 2015, xmax = 2024;
+    const X = (x) => pad.l + ((x - xmin) / (xmax - xmin)) * (w - pad.l - pad.r);
+    const Y = (y) => pad.t + (1 - y / 20) * (h - pad.t - pad.b);
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.fillStyle = FAINT;
+    for (const x of [2015, 2018, 2021, 2024]) ctx.fillText(String(x), X(x) - 12, h - 6);
+    const series = [
+      [VITAL.map((v) => [v[0], v[1]]), ACCENT, 'Births'],
+      [VITAL.map((v) => [v[0], v[2]]), ACCENT2, 'Deaths'],
+    ];
+    let lx = pad.l + 6;
+    for (const [pts, color, name] of series) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      pts.forEach((p, i) => (i === 0 ? ctx.moveTo(X(p[0]), Y(p[1])) : ctx.lineTo(X(p[0]), Y(p[1]))));
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillRect(lx, 14, 14, 4);
+      ctx.fillStyle = INK;
+      ctx.fillText(name, lx + 19, 19);
+      lx += 84;
+    }
+  })();
+
+  lineChart(document.getElementById('urbanChart'), URBAN, { color: ACCENT2, ymin: 0, yfmt: (v) => v.toFixed(0) + '%' });
+  barChart(document.getElementById('ageBars'), AGE_2024.map((a) => [a[0], a[1]]), { color: ACCENT3, fmt: (v) => v.toFixed(1) + '%', labelW: 84 });
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economy — China in Figures</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/index.html">China in Figures <span class="zh">· 数说中国</span></a>
+  <span class="tag">A national statistics atlas</span>
+  <nav class="mainnav">
+    <a href="/index.html">Overview</a>
+    <a href="/economy.html" class="here">Economy</a>
+    <a href="/population.html">Population</a>
+    <a href="/provinces.html">Provinces</a>
+    <a href="/about.html">Sources</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Economy</h1>
+    <p class="lede">Output has multiplied thirteen-fold in nominal terms since 2000. The story since is
+    one of changing engines: investment and exports built the first two decades; services and
+    household consumption carry more of the load now.</p>
+  </section>
+
+  <section class="card">
+    <h2>GDP and growth together</h2>
+    <p class="sub">Bars: GDP in trillion yuan. The growth line from the overview, for reference: 5.0% in 2024.</p>
+    <canvas class="chart tall" id="gdpBars"></canvas>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h3>What the economy makes, 2024</h3>
+      <p class="sub">Share of GDP by sector.</p>
+      <canvas class="chart short" id="sectorDonut"></canvas>
+    </section>
+    <section class="card">
+      <h3>Reading the table</h3>
+      <div class="fact"><strong>¥134.91 trillion</strong><span>GDP in 2024, up 5.0% in real terms on 2023.</span></div>
+      <div class="fact"><strong>¥95,749 per person</strong><span>GDP per capita in 2024 — about US$13,300 at the average exchange rate.</span></div>
+      <div class="fact"><strong>Disposable income ¥41,314</strong><span>Per-capita disposable income of residents in 2024, up 5.3% in nominal terms; the median was ¥34,707.</span></div>
+      <div class="fact"><strong>Retail sales ¥48.79 trillion</strong><span>Consumer goods retail in 2024, up 3.5%; online retail was ¥15.52 trillion of it.</span></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>GDP by year</h2>
+    <p class="sub">Trillion yuan as first published, with real growth. Figures are revised in later communiqués; the <a href="/about.html">Sources</a> page explains.</p>
+    <table class="data" id="gdpTable">
+      <thead><tr><th>Year</th><th>GDP (¥ trillion)</th><th>Real growth</th><th>Population (M)</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<footer class="site">
+  <nav>
+    <a href="/index.html">Overview</a><a href="/economy.html">Economy</a>
+    <a href="/population.html">Population</a><a href="/provinces.html">Provinces</a>
+    <a href="/about.html">Sources &amp; method</a>
+  </nav>
+  Figures: National Bureau of Statistics of China, statistical communiqués 2000–2024, as first published.
+</footer>
+
+<script src="/data.js"></script>
+<script src="/charts.js"></script>
+<script>
+  // Column chart of GDP (own drawing, reusing the axis helper).
+  (function () {
+    const canvas = document.getElementById('gdpBars');
+    const { ctx, w, h } = setupCanvas(canvas);
+    const pad = { l: 52, r: 14, t: 12, b: 24 };
+    const ymax = 150;
+    drawAxes(ctx, w, h, pad, 0, ymax, (v) => '¥' + v.toFixed(0) + 'T');
+    const bw = (w - pad.l - pad.r) / GDP.length;
+    ctx.fillStyle = ACCENT;
+    GDP.forEach((p, i) => {
+      const bh = ((h - pad.t - pad.b) * p[1]) / ymax;
+      ctx.fillRect(pad.l + i * bw + 1.5, h - pad.b - bh, bw - 3, bh);
+    });
+    ctx.fillStyle = FAINT;
+    ctx.font = '11px system-ui, sans-serif';
+    for (const yr of [2000, 2006, 2012, 2018, 2024]) {
+      const i = GDP.findIndex((p) => p[0] === yr);
+      ctx.fillText(String(yr), pad.l + i * bw, h - 6);
+    }
+  })();
+
+  donut(document.getElementById('sectorDonut'), [
+    ['Services', SECTORS_2024[0][1], ACCENT2],
+    ['Industry & construction', SECTORS_2024[1][1], ACCENT],
+    ['Agriculture', SECTORS_2024[2][1], ACCENT3],
+  ]);
+
+  const tbody = document.querySelector('#gdpTable tbody');
+  const growth = new Map(GDP_GROWTH);
+  const pop = new Map(POPULATION);
+  for (const [yr, gdp] of [...GDP].reverse()) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${yr}</td><td>${gdp.toFixed(2)}</td><td>${growth.get(yr).toFixed(1)}%</td><td>${pop.get(yr).toFixed(1)}</td>`;
+    tbody.appendChild(tr);
+  }
+</script>
+</body>
+</html>
